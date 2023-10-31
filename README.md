@@ -1,5 +1,6 @@
 ### Assumptions
-- No Assumptions yet
+- Storage Server Acts as a TCP_Client. Because it is not mandatory that ssx communicate to ssy.
+- Naming Server acts as a TCP
 
 ### Functions To Implement
 - Writing a file/folder
