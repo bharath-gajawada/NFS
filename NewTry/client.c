@@ -1,8 +1,4 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <unistd.h>
-#include <arpa/inet.h>
+#include "headers.h"
 
 // Client server
 
@@ -16,4 +12,7 @@ int main()
     socklen_t addr_size;
 
     int Message;
+
+    sock = socket(AF_INET, SOCK_STREAM, 0);
+
 }

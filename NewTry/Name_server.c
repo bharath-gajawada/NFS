@@ -1,8 +1,4 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <unistd.h>
-#include <arpa/inet.h>
+#include "headers.h"
 
 // Naming Server
 
@@ -17,4 +13,8 @@ int main()
     socklen_t addr_size;
 
     int Message;
+
+    sock_ns = socket(AF_INET, SOCK_STREAM, 0); // Socket Created
+    sock_c = socket(AF_INET, SOCK_STREAM, 0);
+    sock_s = socket(AF_INET, SOCK_STREAM, 0);
 }
