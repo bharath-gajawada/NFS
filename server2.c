@@ -7,19 +7,14 @@
 int main(){
 
   char *ip = "127.0.0.1";
-  int port = 5566;
+  int port = 3000;     
 
   int server_sock, client_sock;
   struct sockaddr_in server_addr, client_addr;
   socklen_t addr_size;
   char buffer[1024];
-  int n;
 
   server_sock = socket(AF_INET, SOCK_STREAM, 0);
-  if (server_sock < 0){
-    perror("[-]Socket error");
-    exit(1);
-  }
   printf("[+]TCP server socket created.\n");
 
   memset(&server_addr, '\0', sizeof(server_addr));
@@ -27,14 +22,11 @@ int main(){
   server_addr.sin_port = port;
   server_addr.sin_addr.s_addr = inet_addr(ip);
 
-  n = bind(server_sock, (struct sockaddr*)&server_addr, sizeof(server_addr));
-  if (n < 0){
-    perror("[-]Bind error");
-    exit(1);
-  }
+  bind(server_sock, (struct sockaddr*)&server_addr, sizeof(server_addr));
+
   printf("[+]Bind to the port number: %d\n", port);
 
-  listen(server_sock, 5);
+  listen(server_sock, 1);
   printf("Listening...\n");
 
   while(1){
