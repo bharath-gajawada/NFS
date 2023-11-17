@@ -8,6 +8,7 @@
 #include <pthread.h>
 
 #define Kilo_byte 1024
+#define EXIT_CODE "###"
 
 struct Connection_Details {
     int port;
@@ -26,7 +27,3 @@ Connection_Details Establish_Connection_as_Client (Connection_Details Details);
 Connection_Details Accept_Connection (Connection_Details Details);
 
 void Close_connection (Connection_Details Details);
-
-void Send_Data(Connection_Details Details, char* Buffer);
-
-void Recieve_Data(Connection_Details Details, char* Buffer);

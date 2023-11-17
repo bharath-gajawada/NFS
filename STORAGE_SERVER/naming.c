@@ -1,111 +1,75 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <unistd.h>
-#include <arpa/inet.h>
-#include <pthread.h>
+#include "headers.h"
 
 void *storage_server(void *arg)
 {
 
   // storage server
-  char *ip = "127.0.0.1";
-  int port = *(int*) arg; 
-  port += 4000;    
+  Connection_Details Details;
+  strcpy(Details.IP_address, "127.0.0.1");
+  Details.port = *(int *)arg + 4000;
+  // Details.port = 4000;
 
-  int server_sock, client_sock;
-  struct sockaddr_in server_addr, client_addr;
-  socklen_t addr_size;
+  Details = Establish_Connection_as_Server(Details);
+  printf("connection Done\n");
+
   char buffer[1024];
-  
-  server_sock = socket(AF_INET, SOCK_STREAM, 0);
-  printf("[+}TCP server socket created.\n");
-
-  memset(&server_addr, '\0', sizeof(server_addr));
-  server_addr.sin_family = AF_INET;
-  server_addr.sin_port = port;
-  server_addr.sin_addr.s_addr = inet_addr(ip);
-
-  bind(server_sock, (struct sockaddr*)&server_addr, sizeof(server_addr));
-
-  printf("[+]Bind to the port number: %d\n", port);
-
-  listen(server_sock, 1);
-  printf("Listening...\n");
-
-  while(1){
-    addr_size = sizeof(client_addr);
-    client_sock = accept(server_sock, (struct sockaddr*)&client_addr, &addr_size);
-    printf("[+]SS connected.\n");
-
-    bzero(buffer, 1024);
-    recv(client_sock, buffer, sizeof(buffer), 0);
-    printf("[<-]SS: %s\n", buffer);
-    // sleep(2);
-
-    bzero(buffer, 1024);
-    strcpy(buffer, "###");                     // Here we are sending the port number of Storage Server to the Client
-    send(client_sock, buffer, strlen(buffer), 0);
-    printf("[->]NM: %s\n", buffer);
-    // sleep(2);
-
-    if(strcmp(buffer, "###") == 0)
+  while (1)
+  {
+    printf("Searching ...\n");
+    Details = Accept_Connection(Details);
+    printf("Someone Found\n");
+    while (1)
     {
-      break;
-    }
+      //
+      bzero(buffer, 1024);
+      int a = recv(Details.Comm_socket, buffer, sizeof(buffer), 0);
+      printf("[<-]: %s\n", buffer);
 
-  }                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               
-    close(client_sock);
-    printf("[+]Storage server disconnected.\n\n");
+      bzero(buffer, 1024);
+      strcpy(buffer, EXIT_CODE); // Here we are sending the port number of Storage Server to the Client
+      a = send(Details.Comm_socket, buffer, strlen(buffer), 0);
+      printf("[->]: %s\n", buffer);
+
+      if (strcmp(buffer, EXIT_CODE) == 0)
+      {
+        close(Details.Comm_socket);
+        break;
+      }
+
+      sleep(1);
+    }
+  printf("[+]Storage server disconnected.\n\n");
+  }
 }
 
 void *client_connect(void *arg)
 {
-    //client connection
-  char *ip = "127.0.0.1";
-  int port = *(int*) arg; 
-  port+=5000;    
+  // client connection
+  Connection_Details Details;
+  strcpy(Details.IP_address, "127.0.0.1");
+  Details.port = 5000;
 
-  int server_sock, client_sock;
-  struct sockaddr_in server_addr, client_addr;
-  socklen_t addr_size;
-  char buffer[1024];
+  Details = Establish_Connection_as_Server(Details);
 
-  server_sock = socket(AF_INET, SOCK_STREAM, 0);
-  printf("[+}TCP server socket created.\n");
-
-  memset(&server_addr, '\0', sizeof(server_addr));
-  server_addr.sin_family = AF_INET;
-  server_addr.sin_port = port;
-  server_addr.sin_addr.s_addr = inet_addr(ip);
-
-  bind(server_sock, (struct sockaddr*)&server_addr, sizeof(server_addr));
-
-  printf("[+]Bind to the port number: %d\n", port);
-
-  listen(server_sock, 1);
-  printf("Listening...\n");
-
-  while(1){
-    addr_size = sizeof(client_addr);
-    client_sock = accept(server_sock, (struct sockaddr*)&client_addr, &addr_size);
-    printf("[+]Client connected.\n");
+  char buffer[Kilo_byte];
+  while (1)
+  {
+    Details = Accept_Connection(Details);
 
     bzero(buffer, 1024);
-    recv(client_sock, buffer, sizeof(buffer), 0);
-    printf("[<-]Client: %s\n", buffer);
-    // sleep(2);
+    recv(Details.Comm_socket, buffer, sizeof(buffer), 0);
+    printf("[<-]: %s\n", buffer);
 
     bzero(buffer, 1024);
-    strcpy(buffer, "Hi client, I'm naming server");                     // Here we are sending the port number of Storage Server to the Client
-    send(client_sock, buffer, strlen(buffer), 0);
-    printf("[->]NM: %s\n", buffer);
-    // sleep(2);
+    strcpy(buffer, "Hi client, I'm naming server"); // Here we are sending the port number of Storage Server to the Client
+    send(Details.Comm_socket, buffer, strlen(buffer), 0);
+    printf("[->]: %s\n", buffer);
 
-    close(client_sock);
-    printf("[+]Client disconnected.\n\n");
+    close(Details.Comm_socket);
+    // printf("[+]Client disconnected.\n\n");
   }
 }
+
 int main()
 {
 
@@ -116,11 +80,12 @@ int main()
   int *p2 = &b;
   pthread_create(&ss, NULL, storage_server, p1);
   pthread_create(&client, NULL, client_connect, p1);
-  pthread_create(&ss, NULL, storage_server, p2);
-  pthread_create(&client, NULL, client_connect, p2);
-  pthread_join(client, NULL);
+  // pthread_create(&ss, NULL, storage_server, p2);
+  // pthread_create(&client, NULL, client_connect, p2);
   pthread_join(ss, NULL);
   pthread_join(client, NULL);
-  pthread_join(ss, NULL);
+  // pthread_join(client, NULL);
+  // pthread_join(ss, NULL);
+  // storage_server(NULL);
   return 0;
 }

@@ -48,19 +48,3 @@ Connection_Details Establish_Connection_as_Client (Connection_Details Details)
 
     return Details;
 }
-
-void Send_Data(Connection_Details Details, char* Buffer)
-{
-    bzero(Buffer, 1024);
-    strcpy(Buffer, "HELLO Naming Server, this is Storage Server Acting as a client.");
-    printf("[***%d***( -> )]: %s\n",Details.port, Buffer);
-    send(Details.Comm_socket, Buffer, sizeof(Buffer), 0);   
-}
-
-void Recieve_Data(Connection_Details Details, char* Buffer)
-{
-    bzero(Buffer, 1024);
-    recv(Details.Comm_socket, Buffer, sizeof(Buffer), 0);
-    printf("[***%d***( <- )]: %s\n",Details.port, Buffer);
-}
-

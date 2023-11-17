@@ -1,75 +1,39 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <unistd.h>
-#include <arpa/inet.h>
-#include <unistd.h>
-
-// Here we are considering read and write case where client has to send message to naming server and then he needs to connect
-// with the storage server on the basis of PORT number that is been sent by the Naming Server
+#include "headers.h"
 
 int main()
 {
-    char *ip = "127.0.0.1";
-    int port = 5001;            //Naming Sever port
-    int port2;                  // We are getting this from the NS
-
-    int sock;
-    struct sockaddr_in addr;
-    socklen_t addr_size;
-    char buffer[1024];
-
-    sock = socket(AF_INET, SOCK_STREAM, 0);
-    printf("[==========]          :::5000::: TCP server socket created.       [==========]\n");
-
-    memset(&addr, '\0', sizeof(addr));
-    addr.sin_family = AF_INET;
-    addr.sin_port = port;
-    addr.sin_addr.s_addr = inet_addr(ip);
-
-    connect(sock, (struct sockaddr *)&addr, sizeof(addr));
-    printf("[=========]      :::5000::: Connected to the Naming server.     [=========]\n");
-
+    Connection_Details details;
+    details.port = 5000;
+    strcpy(details.IP_address, "127.0.0.1");
+    details = Establish_Connection_as_Client(details);
+    printf("--- Established Connection with naming server---\n");
+    char buffer[Kilo_byte];
     bzero(buffer, 1024);
-    strcpy(buffer, "[=========]      :::5000::: HELLO NS, THIS IS CLIENT.      [=========]");           // This is the string we are sending
-    // sleep(2);
-    send(sock, buffer, strlen(buffer), 0);              // Data is sent to the Naming Server
-    printf(" [=========]      :::5000:::: [->]Client: %s      [=========]\n", buffer);
+    strcpy(buffer, "HELLO Naming Server, this is client.");
 
+    send(details.Comm_socket, buffer, strlen(buffer), 0);
     bzero(buffer, 1024);
-    // sleep(2);
-    recv(sock, buffer, sizeof(buffer), 0);
-    printf(" [=========]      :::5000::: [<-]recieved data from naming server:     [=========] %s\n",buffer);
-    port2 = 3001;
-
-    close(sock);    
-    printf("\n [=========]      :::5000::: Disconnected from the Naming server.     [=========]\n");
-
-    struct sockaddr_in addr2;               //new address
+    printf("sent\n");
+    recv(details.Comm_socket, buffer, sizeof(buffer), 0);
+    printf("[ %d ( <- ) ::: %s \n]", details.port, buffer);
+    close(details.Comm_socket);
+    printf("Disconnected from the naming server.\n");
     
-    sock = socket(AF_INET, SOCK_STREAM, 0);
-    printf("[=========]   :::3000::: TCP new socket is created   [=========]");
+    Connection_Details details2;
+    // details2.port = atoi(buffer);
+    details2.port = 3000;
 
-    memset(&addr2, '\0', sizeof(addr2));
-    addr2.sin_family = AF_INET;
-    addr2.sin_port = port2;
-    addr2.sin_addr.s_addr = inet_addr(ip);
-    
-    connect(sock, (struct sockaddr *)&addr2, sizeof(addr2));
-    printf("[=========]       :::3000::: Connected to the Storage Server.       [=========]\n");
-
-    strcpy(buffer, "[=========]        :::3000::: HELLO SS, THIS IS CLIENT.       [=========]");           // This is the string we are sending
-    // sleep(2);
-    send(sock, buffer, strlen(buffer), 0);  
-    printf("[=========]     :::3000::: [->]Client: %s    [=========]\n", buffer);
-    
+    strcpy(details2.IP_address, "127.0.0.1");
+    details2 = Establish_Connection_as_Client(details2);
+    printf("--- Established Connection with storage server---\n");
     bzero(buffer, 1024);
-    // sleep(2);
-    recv(sock, buffer, sizeof(buffer), 0);
-    printf("[=========]      :::3000::: [<-]Client: %s       [=========]\n", buffer);
+    strcpy(buffer, "HELLO Storage Server, this is client.");
 
-    close(sock);
-    printf("\n[=========]        :::3000::: Disconnected from the Storage server.        [=========]\n");
-
-    return 0;        
+    send(details2.Comm_socket, buffer, strlen(buffer), 0);
+    bzero(buffer, 1024);
+    recv(details2.Comm_socket, buffer, sizeof(buffer), 0);
+    printf("[ %d ( <- ) ::: %s \n]", details2.port, buffer);
+    close(details2.Comm_socket);
+    printf("Disconnected from the storage server.\n");
+    return 0;
 }
