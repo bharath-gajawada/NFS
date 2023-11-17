@@ -7,6 +7,7 @@
 
 void *storage_server(void *arg)
 {
+
   // storage server
   char *ip = "127.0.0.1";
   int port = *(int*) arg; 

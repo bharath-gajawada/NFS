@@ -13,3 +13,7 @@
 # Naming Server -------- port 5000 ------- Client server
 # Storage Server ------- port 3000 ------- Client Server
 # Naming Server -------- port 4000 ------- Storage Server
+
+#### We need Requirements
+Server_sock
+Client_sock
