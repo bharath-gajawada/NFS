@@ -6,9 +6,12 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <pthread.h>
+#include <semaphore.h>
+#include <stdbool.h>
 
 #define Kilo_byte 1024
 #define EXIT_CODE "###"
+#define MAX_SS_CONNECTS 10
 
 struct Connection_Details {
     int port;
@@ -20,6 +23,15 @@ struct Connection_Details {
 
 typedef struct Connection_Details Connection_Details;
 
+struct Storage_server_data {
+    int port_number;
+    char Location[Kilo_byte];
+    // bool Working;
+};
+
+typedef struct Storage_server_data Storage_server_data;
+typedef struct Storage_server_data* PtrSS_Array;
+
 Connection_Details Establish_Connection_as_Server (Connection_Details Details);
 
 Connection_Details Establish_Connection_as_Client (Connection_Details Details);
@@ -27,3 +39,10 @@ Connection_Details Establish_Connection_as_Client (Connection_Details Details);
 Connection_Details Accept_Connection (Connection_Details Details);
 
 void Close_connection (Connection_Details Details);
+
+void Add_Data(Storage_server_data Data);
+
+int Find_Location (char* string);
+
+void Update_Ports_Availability(int port, bool Status);
+void Print_Data();

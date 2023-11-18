@@ -8,7 +8,7 @@ void *client_connect(void *arg)
     strcpy(details.IP_address, "127.0.0.1");
 
     details = Establish_Connection_as_Server(details);
-    // printf("--- Established Connection ---\n");
+    printf("--- Established Connection ---\n");
 
     while (1)
     {
@@ -32,18 +32,17 @@ void *naming_server(void *arg)
     strcpy(details.IP_address, "127.0.0.1");
 
     details = Establish_Connection_as_Client(details);
-    printf("Connected\n");
+    printf("--- Connected to the Naming Server ---\n");
 
     char buffer[1024];
+    bzero(buffer, 1024);
+    getcwd(buffer, sizeof(buffer));
+    int a = send(details.Comm_socket, buffer, strlen(buffer), 0);
     while (1)
     {
         bzero(buffer, 1024);
-        strcpy(buffer, "hello world");
-        int a = send(details.Comm_socket, buffer, strlen(buffer), 0);
-        printf("%s\n", buffer);
-        bzero(buffer, 1024);
         a = recv(details.Comm_socket, buffer, sizeof(buffer), 0);
-        printf("[ %d ( <- ) ::: %s \n]", details.port, buffer);
+        printf("[ %d ( <<< ) ::::: %s \n]", details.port, buffer);
 
         if (strcmp(buffer, EXIT_CODE) == 0) // exit
         {
@@ -54,7 +53,7 @@ void *naming_server(void *arg)
     }
 
     close(details.Comm_socket);
-    printf("Disconnected from the server.\n");
+    printf("--- Disconnected from the server ---\n");
 }
 int main()
 {
