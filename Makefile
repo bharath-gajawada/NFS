@@ -21,3 +21,11 @@ add_client2:
 	gcc STORAGE_SERVER/headers.h STORAGE_SERVER/functions.c STORAGE_SERVER/client2.c
 	./a.out
 
+add_c:
+	gcc STORAGE_SERVER/Examples/T_c.c
+	./a.out
+
+add_t:
+	gcc STORAGE_SERVER/Examples/T_s.c
+	./a.out
+

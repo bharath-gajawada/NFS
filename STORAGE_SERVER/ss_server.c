@@ -49,7 +49,10 @@ void *naming_server(void *arg)
             break;
         }
         sleep(1);
-        break;
+
+        strcpy(buffer,TESTING);
+        send(details.Comm_socket, buffer, strlen(buffer), 0);
+        // break;
     }
 
     close(details.Comm_socket);

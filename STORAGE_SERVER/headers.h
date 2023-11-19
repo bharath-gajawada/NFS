@@ -8,10 +8,12 @@
 #include <pthread.h>
 #include <semaphore.h>
 #include <stdbool.h>
+#include <sys/time.h>
 
 #define Kilo_byte 1024
 #define EXIT_CODE "###"
 #define MAX_SS_CONNECTS 10
+#define TESTING "KV"
 
 struct Connection_Details {
     int port;
@@ -29,6 +31,13 @@ struct Storage_server_data {
     // bool Working;
 };
 
+struct Port_message {
+    int port_number;
+    char Message[Kilo_byte];
+};
+
+typedef struct Port_message Port_message;
+typedef Port_message* Ptr_message;
 typedef struct Storage_server_data Storage_server_data;
 typedef struct Storage_server_data* PtrSS_Array;
 
