@@ -6,9 +6,12 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <pthread.h>
+#include <dirent.h>
 #include <semaphore.h>
 #include <stdbool.h>
 #include <sys/time.h>
+#include <sys/stat.h>
+
 
 #define Kilo_byte 1024
 #define EXIT_CODE "###"
@@ -16,7 +19,7 @@
 #define TESTING "KV"
 #define MAX_FILES_DATA 100
 #define MAX_FILES_IN_SS 5
-
+#define MAX_PATH 270
 #define READ_PERMIT 200
 #define WRITE_PERMIT 300
 #define READ_WRITE 400

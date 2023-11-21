@@ -5,11 +5,13 @@ storage_files Ptr_Files = file_array;
 char* Reading (char* path)
 {
     // printf("@@@@   %s    @@@@\n", path);
-    char read_text[10000];
+    char *read_text = (char*) malloc (sizeof(char) * 1000);
 
-    int file_descriptor = open(path, O_RDONLY, 0777);
+    int file_descriptor = open(path, O_RDONLY);
 
-    read(file_descriptor,read_text, sizeof(read_text) );
+    read(file_descriptor, read_text, 1000 );
+
+    printf("Data Going To send : %s\n", read_text);
 
     return read_text;
 }
@@ -25,13 +27,97 @@ void writing (char* path, char* text)
 }
 
 void creation(char* token){
-    printf("-- Creation -- : %s\n",token);
+
+    size_t path_length = strlen(token);
+
+    // Check if the path ends with ".txt"
+    if (path_length >= 4 && strcmp(token + path_length - 4, ".txt") == 0) {
+        // Create a file
+        FILE* file = fopen(token, "w");
+        if (file != NULL) {
+            printf("File created successfully.\n");
+            fclose(file);
+        } else {
+            fprintf(stderr, "Error creating file.\n");
+        }
+    } else {
+        // Create a folder
+        int status = mkdir(token, 0755); // Set folder permissions as needed
+        if (status == 0) {
+            printf("Folder created successfully.\n");
+        } else {
+            fprintf(stderr, "Error creating folder.\n");
+        }
+    }
 
 }
+void deleteFolder(const char *folderPath) {
+    DIR *dir;
+    struct dirent *entry;
+    struct stat statBuf;
 
+    // Open the directory
+    dir = opendir(folderPath);
+
+    if (dir == NULL) {
+        perror("Unable to open directory");
+        exit(EXIT_FAILURE);
+    }
+
+    // Read the directory
+    while ((entry = readdir(dir)) != NULL) {
+        // Skip "." and ".." entries
+        if (strcmp(entry->d_name, ".") != 0 && strcmp(entry->d_name, "..") != 0) {
+            // Create the full path of the entry
+            char entryPath[MAX_PATH];
+            snprintf(entryPath, sizeof(entryPath), "%s/%s", folderPath, entry->d_name);
+
+            // Get information about the entry
+            if (lstat(entryPath, &statBuf) == -1) {
+                perror("Unable to get file status");
+                closedir(dir);
+                exit(EXIT_FAILURE);
+            }
+
+            // Recursively delete subdirectories
+            if (S_ISDIR(statBuf.st_mode)) {
+                deleteFolder(entryPath);
+            } else {
+                // Delete files
+                if (remove(entryPath) != 0) {
+                    perror("Unable to delete file");
+                    closedir(dir);
+                    exit(EXIT_FAILURE);
+                }
+            }
+        }
+    }
+
+    // Close the directory
+    closedir(dir);
+
+    // Delete the empty folder
+    if (rmdir(folderPath) != 0) {
+        perror("Unable to delete folder");
+        exit(EXIT_FAILURE);
+    }
+}
 void deletion (char* token)
 {
     printf("\n\nDELETION DONE : %s\n\n", token);
+    int len = strlen(token);
+    if (len >= 4 && strcmp(token + len - 4, ".txt") == 0) {
+        // Delete the file
+        if (remove(token) == 0) {
+            printf("File deleted successfully.\n");
+        } else {
+            printf("Unable to delete the file.\n");
+        }
+    } 
+    // Delete the folder and its contents
+    else{    
+    	deleteFolder(token);
+    }
 }
 
 void *client_connect(void *arg)
