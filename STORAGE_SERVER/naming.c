@@ -3,6 +3,8 @@
 PtrSS_Array G_SS_array;
 int Array_index = 0;
 
+struct TrieNode *root;
+
 bool Array[10000];
 
 Port_message messages[MAX_SS_CONNECTS];
@@ -99,11 +101,12 @@ void *storage_server(void *arg)
   // storage server
   Connection_Details Details;
   strcpy(Details.IP_address, "127.0.0.1");
-  Details.port = *(int *)arg + 4000;
-  // Details.port = 4000;
+  int some = *(int *)arg;
+  Details.port = some + 4000;
+  // Details.port = 4001;
 
   Details = Establish_Connection_as_Server(Details);
-  printf("connection Done\n");
+  printf("connection Done %d\n", Details.port);
 
   char buffer[1024];
   while (1)
@@ -224,6 +227,41 @@ void *client_connect(void *arg)
       // sem_post(&update_lock);
     }
 
+    else if(strcmp(Input.Operation, "COPY") == 0)
+    {
+      // Copy Operation
+      char BufferX[1000];
+      send(Details.Comm_socket, "Hey", 3, 0);
+      recv(Details.Comm_socket, BufferX, sizeof(BufferX), 0);
+      char* token = strtok(BufferX, " ");
+      char src[100];
+      strcpy(src, token);
+      token = strtok(NULL, " ");
+      char des[100];
+      strcpy(des, token);
+
+      char Source[1000];
+      // strcpy(Source, "COPY_READ#");
+
+      int sport = 4000, dport = 4001;
+
+      char str[20];
+      sprintf(Source, "COPY_READ#%d#%s#%s", dport, src, des);
+      // sprintf(str, "%d#", dport);
+      // strcat(Source, str);
+      // strcat(Source, src);
+      // strcat(Source, "#");
+      // strcat(Source, des);    // COPY_READ # port # src_path # des_path
+
+      char Destination[1000]; // COPY_WRITE # port # des # src
+      sprintf(Destination, "COPY_WRITE#%d#%s#%s", sport, src, des);
+      
+      update_message(Source, sport);
+      sleep(1);
+      update_message(Destination, dport);
+
+    }
+
     close(Details.Comm_socket);
     // printf("[+]Client disconnected.\n\n");
   }
@@ -231,6 +269,7 @@ void *client_connect(void *arg)
 
 int main()
 {
+  root = createNode("root", 0, ACCESIBLE);
   initialize_message_array();
 
   G_SS_array = (PtrSS_Array) malloc (sizeof(Storage_server_data) * MAX_SS_CONNECTS);
@@ -239,16 +278,17 @@ int main()
   sem_init(&port_array,0,1);
   sem_init(&message_array_lock, 0, 1);
   sem_init(&update_lock, 0, 1);
-  pthread_t ss, client;
-  for(int i=0;i<1;i++){
-    int a = 0+i;
-    int *p1 = &a;
-    pthread_create(&ss, NULL, storage_server, p1);
-    pthread_create(&client, NULL, client_connect, p1);
+  pthread_t ss[2], client[2];
+  int a[2];
+  for(int i=0;i<2;i++){
+    a[i] = i;
+    int *p1 = &a[i];
+    pthread_create(&ss[i], NULL, storage_server, p1);
+    pthread_create(&client[i], NULL, client_connect, p1);
   }
-  for(int i=0;i<1;i++){
-    pthread_join(ss, NULL);
-    pthread_join(client, NULL);
+  for(int i=0;i<2;i++){
+    pthread_join(ss[i], NULL);
+    pthread_join(client[i], NULL);
   }
   return 0;
 }

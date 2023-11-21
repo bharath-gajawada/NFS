@@ -63,6 +63,17 @@ int main()
         printf("Disconnected from the naming server.\n");
     }
 
+    else if(strcmp(Input.Operation, "COPY") == 0)
+    {
+        char buff[Kilo_byte] = {'\0'};
+        printf("Enter the Source Path and Destination Path: ");
+        scanf("%s",buff);
+        char buff2[3] = {'\0'};
+        recv(details.Comm_socket, buff2, sizeof(buff2), 0);
+        send(details.Comm_socket, buff, strlen(buff), 0);
+
+    }
+
     // This second half is Code for the communication with the Storage server
 
     if (strcmp(Input.Operation, "READ") == 0 || strcmp(Input.Operation, "WRITE") == 0)

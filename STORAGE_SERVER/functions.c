@@ -48,3 +48,130 @@ Connection_Details Establish_Connection_as_Client (Connection_Details Details)
 
     return Details;
 }
+
+int hash(const char *str)
+{
+    int hashValue = 0;
+    while (*str)
+    {
+        hashValue = (hashValue * 31) + *str++;
+    }
+    return hashValue % MAX_DIR;
+}
+
+struct TrieNode *createNode(const char *name, int port_num, int accessible)
+{
+    struct TrieNode *newNode = (struct TrieNode *)malloc(sizeof(struct TrieNode));
+    if (newNode)
+    {
+        strncpy(newNode->name, name, sizeof(newNode->name) - 1);
+        newNode->name[sizeof(newNode->name) - 1] = '\0';
+        newNode->port_num = port_num;
+        newNode->accessible = accessible;
+        for (int i = 0; i < MAX_DIR; i++)
+        {
+            newNode->children[i] = NULL;
+        }
+    }
+    return newNode;
+}
+
+void insert(struct TrieNode *root, const char *path, int port_num, int accessible)
+{
+    struct TrieNode *current = root;
+    char *dummy = strdup(path);
+    char *token = strtok(dummy, "/");
+    accessible = -accessible;
+    while (token != NULL)
+    {
+        int index = hash(token);
+        // Linear probing to find the next available index
+        while (current->children[index] != NULL)
+        {
+            if (strncmp(current->children[index]->name, token, strlen(current->children[index]->name)) == 0)
+            {
+                break;
+            }
+            index = (index + 1) % MAX_DIR;
+        }
+        if (!current->children[index])
+        {
+            current->children[index] = createNode(token, port_num, accessible);
+        }
+        current = current->children[index];
+        token = strtok(NULL, "/");
+    }
+    current->accessible = -accessible;
+
+    // Free the memory allocated for dummy
+    free(dummy);
+}
+
+// Function to search for a file or directory path in the trie
+bool search(struct TrieNode *root, const char *path)
+{
+    struct TrieNode *current = root;
+    char *dummy = strdup(path);
+    char *token = strtok(dummy, "/");
+    while (token != NULL)
+    {
+        int index = hash(token);
+        if (!current->children[index])
+        {
+            free(dummy);
+            return false; // The path is not present in the trie
+        }
+
+        current = current->children[index];
+        token = strtok(NULL, "/");
+    }
+    free(dummy);
+    return current != NULL && current->accessible == ACCESIBLE; // Check if the end of the path is reached
+}
+
+bool deletePath(struct TrieNode *root, const char *path)
+{
+    struct TrieNode *current = root;
+    char *dummy = strdup(path);
+    char *token = strtok(dummy, "/");
+    struct TrieNode *parent = NULL;
+    int parent_index = -1;
+
+    while (token != NULL)
+    {
+        int index = hash(token);
+        // Linear probing to find the next available index
+        while (current->children[index] != NULL)
+        {
+            if (strncmp(current->children[index]->name, token, strlen(current->children[index]->name)) == 0)
+            {
+                break;
+            }
+            index = (index + 1) % MAX_DIR;
+        }
+
+        if (!current->children[index])
+        {
+            free(dummy);
+            return false; // The path is not present in the trie
+        }
+
+        parent = current;
+        parent_index = index;
+        current = current->children[index];
+        token = strtok(NULL, "/");
+    }
+
+
+    if (current->accessible > 0)
+    {
+        free(current);
+        parent->children[parent_index] = NULL;
+        free(dummy);
+        return true;
+    }
+
+    free(dummy);
+    return false;
+}
+

@@ -134,9 +134,9 @@ int main() {
     // Example usage
     struct TrieNode* trieRoot = createTrieNode();
 
-    insert(trieRoot, "/a/a1.txt#", 8080, 755);
-    insert(trieRoot, "/a/a2.txt#", 8080, 755);
-    insert(trieRoot, "/b/b1.txt#", 8082, 700);
+    insert(trieRoot, "/balu/a1.txt#", 8080, 755);
+    insert(trieRoot, "/bunny/a2.txt#", 8080, 755);
+    insert(trieRoot, "/balu/b1.txt#", 8082, 700);
 
     printf("Initial Trie:\n");
     char currentPath[100];

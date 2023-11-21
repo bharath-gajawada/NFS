@@ -27,6 +27,10 @@
 #define UNUSED 1
 #define USED 0
 
+#define MAX_DIR 75
+#define ACCESIBLE 1
+#define NOT_ACCESIBLE 2
+
 struct SS_files {
     char path[Kilo_byte];
     int permissions;
@@ -73,6 +77,14 @@ struct Port_message {
     int data_look;
 };
 
+struct TrieNode
+{
+    char name[50];
+    int port_num;
+    int accessible; // -1 or -2 for user, 1 or 2 for end of file
+    struct TrieNode *children[MAX_DIR];
+};
+
 typedef struct Port_message Port_message;
 typedef Port_message* Ptr_message;
 typedef struct Storage_server_data Storage_server_data;
@@ -92,3 +104,15 @@ int Find_Location (char* string);
 
 void Update_Ports_Availability(int port, bool Status);
 void Print_Data();
+
+int hash(const char *str);
+
+struct TrieNode *createNode(const char *name, int port_num, int accessible);
+
+void insert(struct TrieNode *root, const char *path, int port_num, int accessible);
+
+bool search(struct TrieNode *root, const char *path);
+
+bool deletePath(struct TrieNode *root, const char *path);
+
+bool deletePath(struct TrieNode *root, const char *path);
