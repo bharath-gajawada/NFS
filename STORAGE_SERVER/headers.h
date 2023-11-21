@@ -14,6 +14,39 @@
 #define EXIT_CODE "###"
 #define MAX_SS_CONNECTS 10
 #define TESTING "KV"
+#define MAX_FILES_DATA 100
+#define MAX_FILES_IN_SS 5
+
+#define READ_PERMIT 200
+#define WRITE_PERMIT 300
+#define READ_WRITE 400
+
+#define UNUSED 1
+#define USED 0
+
+struct SS_files {
+    char path[Kilo_byte];
+    int permissions;
+    int size;
+};
+
+typedef struct SS_files serverfiles;
+typedef serverfiles* storage_files;
+
+struct input {
+    char Operation[10];
+    char path[Kilo_byte];
+};
+
+typedef struct input client_input;
+typedef client_input* ptrinput;
+
+struct get_files {
+    char file_path[100];
+};
+
+typedef struct get_files printfiles;
+typedef printfiles* getfiles;
 
 struct Connection_Details {
     int port;
@@ -34,6 +67,7 @@ struct Storage_server_data {
 struct Port_message {
     int port_number;
     char Message[Kilo_byte];
+    int data_look;
 };
 
 typedef struct Port_message Port_message;

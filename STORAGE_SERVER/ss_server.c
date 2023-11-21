@@ -1,4 +1,15 @@
 #include "headers.h"
+serverfiles file_array[MAX_FILES_IN_SS];
+storage_files Ptr_Files = file_array;
+
+void creation(char* token){
+    printf("-- Creation -- : %s\n",token);
+}
+
+void deletion (char* token)
+{
+    printf("\n\nDELETION DONE : %s\n\n", token);
+}
 
 void *client_connect(void *arg)
 {
@@ -35,13 +46,32 @@ void *naming_server(void *arg)
     printf("--- Connected to the Naming Server ---\n");
 
     char buffer[1024];
-    bzero(buffer, 1024);
-    getcwd(buffer, sizeof(buffer));
-    int a = send(details.Comm_socket, buffer, strlen(buffer), 0);
+    // int rand = 5;
+    // int* ptr = &rand;
+    // send(details.Comm_socket, ptr, sizeof(int), 0);
+    // bzero(buffer,sizeof(buffer));
+    // recv(details.Comm_socket, buffer, sizeof(buffer), 0);
+    int a; // = send(details.Comm_socket, file_array, sizeof(file_array)*MAX_FILES_IN_SS, 0);
+
     while (1)
     {
         bzero(buffer, 1024);
         a = recv(details.Comm_socket, buffer, sizeof(buffer), 0);
+
+        char* token = strtok(buffer, " ");
+        if(strncmp(token, "CREATE", 6) == 0)
+        {
+            token = strtok(NULL, " ");
+            printf("String = %s\n", token);
+            creation(token);
+        }
+        else if(strncmp(token, "DELETE", 6) == 0)
+        {
+            token = strtok(NULL, " ");
+            printf("String = %s\n", token);
+            deletion(token);
+        }
+
         printf("[ %d ( <<< ) ::::: %s \n]", details.port, buffer);
 
         if (strcmp(buffer, EXIT_CODE) == 0) // exit
@@ -58,8 +88,20 @@ void *naming_server(void *arg)
     close(details.Comm_socket);
     printf("--- Disconnected from the server ---\n");
 }
+
+
 int main()
 {
+    strcpy(file_array[0].path,"/a/a.txt");
+    file_array[0].permissions = READ_WRITE;
+    file_array[0].size = 10;
+    strcpy(file_array[0].path,"/b/b.txt");
+    file_array[0].permissions = READ_PERMIT;
+    file_array[0].size = 7;
+    strcpy(file_array[0].path,"/c/c.txt");
+    file_array[0].permissions = WRITE_PERMIT;
+    file_array[0].size = 21;
+
 
     pthread_t ns, client;
     pthread_create(&ns, NULL, naming_server, NULL);

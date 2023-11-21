@@ -1,51 +1,50 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <unistd.h>
-#include <arpa/inet.h>
+#include "headers.h"
 
-int main(){
+int main()
+{
+    Connection_Details details;
+    details.port = 5000;
+    strcpy(details.IP_address, "127.0.0.1");
+    details = Establish_Connection_as_Client(details);
+    printf("--- Established Connection with naming server---\n");
 
-  char *ip = "127.0.0.1";
-  int port = 5566;
+    printf("--------------------------------\n");
+    char buffer[Kilo_byte];
+    client_input Input;
+    printf("Enter the Operation : ");
+    scanf("%s", Input.Operation);
+    printf("Enter the File Path : ");
+    scanf("%s", Input.path);
+    printf("--------------------------------\n");
+    ptrinput pointer = &Input;
+    send(details.Comm_socket, pointer, sizeof(Input), 0);
 
-  int sock;
-  struct sockaddr_in addr;
-  socklen_t addr_size;
-  char buffer[1024];
-  int n;
+    int buf;
+    int *point = &buf;
+    recv(details.Comm_socket, point, sizeof(int), 0);
+    printf("[ %d ( <- ) ::: %d \n]", details.port, buf);
+    close(details.Comm_socket);
+    printf("Disconnected from the naming server.\n");
 
-  sock = socket(AF_INET, SOCK_STREAM, 0);
-  if (sock < 0){
-    perror("[-]Socket error");
-    exit(1);
-  }
-  printf("[+]TCP server socket created.\n");
+    if (strcmp(Input.Operation, "READ") == 0 || strcmp(Input.Operation, "WRITE") == 0)
+    {
+        Connection_Details details2;
+        // details2.port = atoi(buffer);
+        details2.port = 3000;
+        strcpy(details2.IP_address, "127.0.0.1");
+        details2 = Establish_Connection_as_Client(details2);
+        printf("--- Established Connection with storage server---\n");
 
-  memset(&addr, '\0', sizeof(addr));
-  addr.sin_family = AF_INET;
-  addr.sin_port = port;
-  addr.sin_addr.s_addr = inet_addr(ip);
+        bzero(buffer, 1024);
+        strcpy(buffer, "HELLO Storage Server, this is client.");
+        send(details2.Comm_socket, buffer, strlen(buffer), 0);
 
-  connect(sock, (struct sockaddr*)&addr, sizeof(addr));
-  printf("Connected to the server.\n");
+        bzero(buffer, 1024);
+        recv(details2.Comm_socket, buffer, sizeof(buffer), 0);
+        printf("[ %d ( <- ) ::: %s \n]", details2.port, buffer);
 
-  bzero(buffer, 1024);
-  strcpy(buffer, "HELLO, THIS IS CLIENT.");
-  send(sock, buffer, strlen(buffer), 0);
-  printf("Client: %s\n", buffer);
-  printf("Sleeping\n");
-  sleep(5);
-
-  bzero(buffer, 1024);
-  recv(sock, buffer, sizeof(buffer), 0);
-  printf("Server: %s\n", buffer);
-  printf("Sleeping\n");
-  sleep(5);
-
-  close(sock);
-  printf("Disconnected from the server.\n");
-
-  return 0;
-
+        close(details2.Comm_socket);
+        printf("Disconnected from the storage server.\n");
+    }
+    return 0;
 }
