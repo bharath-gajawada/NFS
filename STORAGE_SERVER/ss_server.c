@@ -2,8 +2,31 @@
 serverfiles file_array[MAX_FILES_IN_SS];
 storage_files Ptr_Files = file_array;
 
+char* Reading (char* path)
+{
+    // printf("@@@@   %s    @@@@\n", path);
+    char read_text[10000];
+
+    int file_descriptor = open(path, O_RDONLY, 0777);
+
+    read(file_descriptor,read_text, sizeof(read_text) );
+
+    return read_text;
+}
+
+void writing (char* path, char* text)
+{
+    // printf("@@@   %s   |||    %s    @@@", path, text);
+    int file_descriptor = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    
+    write(file_descriptor, text, strlen(text));
+
+    close(file_descriptor);
+}
+
 void creation(char* token){
     printf("-- Creation -- : %s\n",token);
+
 }
 
 void deletion (char* token)
@@ -23,15 +46,36 @@ void *client_connect(void *arg)
 
     while (1)
     {
+        char response[1000];
         details = Accept_Connection(details);
         printf("--- New Client Arrived ---\n");
         bzero(Data, Kilo_byte * 2);
         recv(details.Comm_socket, Data, sizeof(Data), 0);
         printf("[ %d ( <- ) ::: %s \n]", details.port, Data);
 
-        bzero(Data, Kilo_byte * 2);
-        strcpy(Data, "hey hello");
-        send(details.Comm_socket, Data, strlen(Data), 0);
+        char* token1 = strtok(Data, "#");
+        if(strncmp(token1, "READ", 4) == 0)
+        {
+            // Reading should be done Here by tokenizing
+            token1 = strtok(NULL, "#");
+            char *path = (char*) malloc (sizeof(char)*1000);
+            strcpy(path, token1);
+            strcpy(response, Reading(path));
+        }
+        else if(strncmp(token1, "WRITE", 5) == 0)
+        {
+            // Writing Should be done Here By tokenizing
+            token1 = strtok(NULL, "#");
+            char *path = (char*) malloc (sizeof(char)*1000);
+            strcpy(path, token1);
+            char *writable = (char*) malloc (sizeof(char) * Kilo_byte * 10);
+            token1 = strtok(NULL, "#");
+            strcpy(writable, token1);
+            writing(path, writable);
+            strcpy(response, "Writing Done Successfully");
+        }
+
+        send(details.Comm_socket, response, strlen(response), 0);
 
         close(details.Client_socket);
     }
