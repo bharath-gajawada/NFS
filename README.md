@@ -1,103 +1,308 @@
-# Network File System (NFS) Readme
+# Network File System (NFS)
 
-## Assumptions
+A distributed Network File System implementation featuring a centralized naming server, multiple storage servers, and client support for concurrent file operations with access control.
 
-1. **Naming Server Connections:**
-   - Naming server can connect with multiple clients and servers.
-   - Clients connect to the naming server on port 5000.
-   - Storage servers connect to the naming server on port 4000.
+## Overview
 
-2. **Client Connections:**
-   - Clients can connect to a single naming server on port 5000.
-   - Clients can also connect to a single storage server on port 3000.
+This NFS implementation provides a robust distributed file system where:
+- A **Name Server** acts as the central coordinator managing file metadata and routing requests
+- Multiple **Storage Servers** handle actual file storage and retrieval
+- **Clients** can perform various file operations with proper access control
+- Support for concurrent access with file locking mechanisms
+- User-based access control with read/write permissions
 
-3. **Storage Server Connections:**
-   - Storage servers can connect to a single client on port 3000.
-   - Storage servers can also connect to a single naming server on port 4000.
+## Architecture
 
-## Basic Idea
+### Components
 
-1. **Naming Server - Client Connection:**
-   - Naming server acts as the server.
-   - File requests (create and delete) are sent from the client to the naming server on port 5000.
+1. **Name Server (naming_server.c)**
+   - Central coordination point for the entire system
+   - Maintains file metadata and storage server information
+   - Handles client authentication and access control
+   - Routes file operation requests to appropriate storage servers
+   - Runs on port 5555
 
-2. **Storage Server - Client Connection:**
-   - Storage server acts as the server.
-   - File accessing requests (get, create, delete, copy) are sent from the client to the storage server on port 3000.
+2. **Storage Server (storage_server.c)**
+   - Manages physical file storage and retrieval
+   - Handles direct client connections for read/write/stream operations
+   - Processes file creation and deletion requests from Name Server
+   - Each server has unique ID and port assignments
+   - Supports dynamic registration with Name Server
 
-3. **Naming Server - Storage Server Connection:**
-   - Naming server acts as the server.
-   - Storage server acts as the client.
-   - Requests for file creation and deletion from the client are sent from the naming server to the storage server on port 4000.
+3. **Client (client.c)**
+   - Interactive command-line interface for users
+   - Authenticates with username
+   - Performs file operations through Name Server
+   - Establishes direct connections with Storage Servers for data transfer
 
-## Major Components
+## Features
 
-The NFS architecture consists of three major components:
+### User Operations
 
-1. **Clients:**
-   - Represent systems or users requesting access to files within the network file system.
-   - Primary interface for interacting with NFS.
-   - Initiate file-related operations such as reading, writing, deleting, etc.
+- **VIEW** - List files (with `-a` for all files, `-l` for detailed listing)
+- **READ** - Read complete file contents
+- **CREATE** - Create new files
+- **WRITE** - Update file content at word level with sentence locking
+- **DELETE** - Remove files (owner only)
+- **INFO** - Display file metadata (size, owner, timestamps, word/char count)
+- **STREAM** - Stream file content word-by-word with 0.1s delay
+- **LIST** - Show all registered users
+- **ADDACCESS** - Grant read (-R) or write (-W) access to users (owner only)
+- **REMACCESS** - Revoke user access (owner only)
 
-2. **Naming Server:**
-   - Central hub orchestrating communication between clients and storage servers.
-   - Provides clients with information about the specific storage server where a requested file resides.
-   - Acts as a directory service, ensuring efficient and accurate file access.
+### System Features
 
-3. **Storage Servers:**
-   - Responsible for physical storage and retrieval of files and folders.
-   - Manage data persistence and distribution across the network.
-   - Ensure secure and efficient file storage.
+- **Access Control**: Owner-based permissions with granular read/write access
+- **Concurrent Access**: Multiple clients can access files simultaneously
+- **File Locking**: Sentence-level locks during write operations
+- **Data Persistence**: Files persist across server restarts
+- **Error Handling**: Comprehensive error codes and messages
+- **Logging**: Timestamped logs for all operations
 
-## File Operations
+## Setup and Installation
 
-Clients in the NFS ecosystem can perform various file operations:
+### Prerequisites
 
-1. **Writing a File/Folder:**
-   - Actively create and update the content of files and folders.
-   - Ensures dynamic repository.
+- Linux/Unix operating system (required for POSIX sockets and threading)
+- GCC compiler
+- POSIX threads support (pthread)
+- Network utilities
 
-2. **Reading a File:**
-   - Retrieve the contents of files stored within the NFS.
-   - Grants clients access to the information they seek.
+**Note**: This implementation uses POSIX sockets and is designed for Linux/Unix systems. It will not compile or run on Windows without modifications or using WSL (Windows Subsystem for Linux).
 
-3. **Deleting a File/Folder:**
-   - Remove files and folders from the network file system.
-   - Contributes to efficient space management.
+### Building the System
 
-4. **Creating a File/Folder:**
-   - Generate new files and folders.
-   - Facilitates the expansion and organization of the file system.
+**On Linux/Unix:**
 
-5. **Listing All Files and Folders in a Folder:**
-   - Retrieve comprehensive listings of files and subfolders within a specified directory.
-   - Aids in efficient file system exploration and management.
+```bash
+# Compile all components
+make
 
-6. **Getting Additional Information:**
-   - Access supplementary information about specific files.
-   - Includes details such as file size, access rights, timestamps, and other metadata.
+# Or compile individually
+make naming_server
+make storage_server
+make client
+```
 
-   ## Code Implementation Explanation
+**On Windows (using WSL):**
 
-### `storage_server.c`
-The `storage_server.c` file implements the functionalities of a storage server in the NFS system. Key functions include:
-- `Reading`: Reads data from a specified file path.
-- `Writing`: Writes data to a specified file path.
-- `Creation`: Creates a file or folder based on the provided token.
-- `Deletion`: Deletes a file or folder based on the provided token.
-- `Client_connect`: Handles the connection with clients, processes client requests, and responds accordingly.
-- The `main` function initializes file data, creates threads for the naming server and client connections, and joins threads.
+```bash
+# First, ensure you're in WSL environment
+wsl
 
-### `naming_server.c`
-The `naming_server.c` file implements the functionalities of the naming server in the NFS system. Key functions include:
-- `Select_what_to_send`: Selects data to send based on the specified port.
-- `Update_message`: Updates the message array for communication.
-- `Initialize_message_array`: Initializes the message array for communication.
-- `Add_Data`: Adds storage server data to the global array.
-- `Print_Data`: Prints the current state of the files array.
-- `Find_Location`: Finds the location of a specified string in the array.
-- `Update_Ports_Availability`: Updates the availability status of ports.
-- `Storage_server`: Handles the connection with storage servers, processes requests, and updates server availability.
+# Then compile
+make
+```
+
+**Manual compilation (if make is not available):**
+
+```bash
+gcc -Wall -pthread -g -o naming_server naming_server.c
+gcc -Wall -pthread -g -o storage_server storage_server.c
+gcc -Wall -pthread -g -o client client.c
+```
+
+### Clean Build
+
+```bash
+make clean
+# Or manually: rm -f naming_server storage_server client
+```
+
+## Running the System
+
+### 1. Start Name Server
+
+```bash
+./naming_server
+```
+
+The Name Server will start on port 5555 and wait for Storage Server and Client connections.
+
+### 2. Start Storage Servers
+
+Open separate terminals and start multiple storage servers:
+
+```bash
+# Storage Server 0
+./storage_server 0 6100 7100
+
+# Storage Server 1
+./storage_server 1 6101 7101
+
+# Storage Server 2
+./storage_server 2 6102 7102
+```
+
+Parameters: `<server_id> <nm_port> <client_port>`
+- `server_id`: Unique identifier (0, 1, 2, ...)
+- `nm_port`: Port for Name Server communication
+- `client_port`: Port for direct client connections
+
+### 3. Start Clients
+
+Open separate terminals for each client:
+
+```bash
+./client
+```
+
+Enter username when prompted. Each client gets an interactive shell.
+
+## Usage Examples
+
+### Basic Operations
+
+```bash
+# Create a file
+alice> CREATE myfile.txt
+
+# Write content
+alice> WRITE myfile.txt
+Enter sentence number: 1
+Enter word updates (word_index content), type 'ETIRW' to finish:
+0 Hello
+1 world
+2 from
+3 Alice
+ETIRW
+
+# Read file
+bob> READ myfile.txt
+
+# View all accessible files
+alice> VIEW
+
+# View all files with details
+alice> VIEW -al
+
+# Get file information
+alice> INFO myfile.txt
+
+# Stream file content
+bob> STREAM myfile.txt
+```
+
+### Access Control
+
+```bash
+# Grant read access
+alice> ADDACCESS -R myfile.txt bob
+
+# Grant write access
+alice> ADDACCESS -W myfile.txt charlie
+
+# Remove access
+alice> REMACCESS myfile.txt bob
+
+# List all users
+alice> LIST
+```
+
+### File Management
+
+```bash
+# Delete file (owner only)
+alice> DELETE myfile.txt
+
+# View help
+alice> help
+
+# Exit
+alice> exit
+```
+
+## Port Configuration
+
+| Component | Port Range | Purpose |
+|-----------|------------|---------|
+| Name Server | 5555 | Client connections |
+| Name Server | 6000-6019 | Storage Server registration |
+| Storage Servers | 6100+ | Name Server communication |
+| Storage Servers | 7100+ | Client data transfer |
+
+## Error Codes
+
+- `0` - Success
+- `1` - File not found
+- `2` - Access denied
+- `3` - File already exists
+- `4` - Storage server unavailable
+- `5` - Invalid operation
+- `6` - File locked
+
+## File Storage
+
+Each storage server creates its own directory:
+- `storage0/` - Storage Server 0 files
+- `storage1/` - Storage Server 1 files
+- `storage2/` - Storage Server 2 files
+
+## Implementation Details
+
+### Access Control
+- Files are owned by their creator
+- Owner has full read/write access
+- Owner can grant/revoke access to other users
+- Access control list maintained by Name Server
+
+### Concurrent Operations
+- Multiple clients can read simultaneously
+- Sentence-level locking for write operations
+- Thread-safe data structures with mutex locks
+
+### Data Persistence
+- Files stored in storage server directories
+- Metadata maintained by Name Server in memory
+- Survives storage server restarts
+
+## Limitations
+
+- Name Server failure requires full system restart
+- Maximum 20 storage servers supported
+- Maximum 100 concurrent clients
+- Files limited to text content
+- No directory hierarchy support in current version
+
+## Troubleshooting
+
+**Connection refused errors:**
+- Ensure Name Server is running before starting Storage Servers
+- Check port availability (no conflicts)
+
+**File not found:**
+- Verify file was created successfully
+- Check access permissions
+
+**Access denied:**
+- Confirm user has appropriate permissions
+- Only owner can delete files or modify access
+
+## Development
+
+### Project Structure
+
+```
+NFS/
+├── common.h           # Shared definitions and structures
+├── naming_server.c    # Name Server implementation
+├── storage_server.c   # Storage Server implementation
+├── client.c           # Client implementation
+├── Makefile          # Build configuration
+└── README.md         # This file
+```
+
+### Key Data Structures
+
+- `Packet` - Communication message format
+- `FileMeta` - File metadata (owner, size, timestamps)
+- `Access` - Access control entries
+- `SSInfo` - Storage server information
+- `ClientInfo` - Connected client information
+
+## License
+
+This project is for educational purposes.
 
 ### `clients.c`
 The `clients.c` file implements the functionalities of clients in the NFS system. Key functions include:

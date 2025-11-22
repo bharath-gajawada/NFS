@@ -1,38 +1,20 @@
-main:
-	gcc headers.h functions.c
+CC = gcc
+CFLAGS = -Wall -pthread -g
+TARGETS = naming_server storage_server client
 
-add_naming:
-	gcc STORAGE_SERVER/headers.h STORAGE_SERVER/functions.c STORAGE_SERVER/naming.c
-	./a.out
+all: $(TARGETS)
 
-add_server1:
-	gcc STORAGE_SERVER/headers.h STORAGE_SERVER/functions.c STORAGE_SERVER/ss_server.c
-	./a.out
+naming_server: naming_server.c common.h
+	$(CC) $(CFLAGS) -o naming_server naming_server.c
 
-add_client1:
-	gcc STORAGE_SERVER/headers.h STORAGE_SERVER/functions.c STORAGE_SERVER/client.c
-	./a.out
+storage_server: storage_server.c common.h
+	$(CC) $(CFLAGS) -o storage_server storage_server.c
 
-add_server2:
-	gcc STORAGE_SERVER/headers.h STORAGE_SERVER/functions.c STORAGE_SERVER/ss_server2.c
-	./a.out
+client: client.c common.h
+	$(CC) $(CFLAGS) -o client client.c
 
-add_client2:
-	gcc STORAGE_SERVER/headers.h STORAGE_SERVER/functions.c STORAGE_SERVER/client2.c
-	./a.out
+clean:
+	rm -f $(TARGETS)
+	rm -rf storage0 storage1 storage2
 
-add_c:
-	gcc STORAGE_SERVER/Examples/T_c.c
-	./a.out
-
-add_t:
-	gcc STORAGE_SERVER/Examples/T_s.c
-	./a.out
-
-add_ss1:
-	gcc STORAGE_SERVER/Storages/f1/ss1.c STORAGE_SERVER/Storages/f1/functions.c STORAGE_SERVER/Storages/f1/headers.h
-	./a.out
-
-add_ss2:
-	gcc STORAGE_SERVER/Storages/f2/ss2.c STORAGE_SERVER/Storages/f2/functions.c STORAGE_SERVER/Storages/f2/headers.h
-	./a.out
+.PHONY: all clean
